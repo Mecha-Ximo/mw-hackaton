@@ -8,8 +8,8 @@ export class DocumentsService {
     private readonly storageAdapter: IStorageAdapter,
   ) {}
 
-  async uploadDocument(file: Express.Multer.File): Promise<DocumentMetadata> {
-    return this.storageAdapter.saveDocument(file);
+  async uploadDocument(file: Express.Multer.File, category: string): Promise<DocumentMetadata> {
+    return this.storageAdapter.saveDocument(file, category);
   }
 
   async getDocument(id: string): Promise<{ metadata: DocumentMetadata; buffer: Buffer }> {

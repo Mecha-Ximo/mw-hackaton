@@ -17,22 +17,28 @@ export class FileSystemStorageAdapter implements IStorageAdapter {
     }
   }
 
-  async saveDocument(file: Express.Multer.File): Promise<DocumentMetadata> {
+  async saveDocument(file: Express.Multer.File, category: string): Promise<DocumentMetadata> {
     await this.ensureStorageExists();
 
     const id = randomUUID();
+    const uploadDate = new Date();
+    const timestamp = uploadDate.toISOString()
+      .replace(/:/g, '-')
+      .replace(/\..+/, '');
     const fileExtension = file.originalname.split('.').pop();
-    const fileName = `${id}.${fileExtension}`;
-    const filePath = join(this.storagePath, fileName);
+    const storedName = `${category}_${timestamp}.${fileExtension}`;
+    const filePath = join(this.storagePath, storedName);
 
     await fs.writeFile(filePath, file.buffer);
 
     const metadata: DocumentMetadata = {
       id,
       originalName: file.originalname,
+      storedName,
+      category,
       mimeType: file.mimetype,
       size: file.size,
-      uploadedAt: new Date(),
+      uploadedAt: uploadDate,
     };
 
     await this.saveMetadata(metadata);
@@ -48,10 +54,7 @@ export class FileSystemStorageAdapter implements IStorageAdapter {
       throw new Error(`Document with id ${id} not found`);
     }
 
-    const fileExtension = metadata.originalName.split('.').pop();
-    const fileName = `${id}.${fileExtension}`;
-    const filePath = join(this.storagePath, fileName);
-
+    const filePath = join(this.storagePath, metadata.storedName);
     const buffer = await fs.readFile(filePath);
 
     return { metadata, buffer };
@@ -65,10 +68,7 @@ export class FileSystemStorageAdapter implements IStorageAdapter {
       throw new Error(`Document with id ${id} not found`);
     }
 
-    const fileExtension = metadata.originalName.split('.').pop();
-    const fileName = `${id}.${fileExtension}`;
-    const filePath = join(this.storagePath, fileName);
-
+    const filePath = join(this.storagePath, metadata.storedName);
     await fs.unlink(filePath);
 
     const updatedMetadata = allMetadata.filter((m) => m.id !== id);
