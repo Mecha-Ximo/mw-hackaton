@@ -45,3 +45,11 @@ lerna-debug.log*
 *.swp
 *.swo
 *~
+
+# Database files (temporary storage)
+/db/docs/*
+/db/metadata.json
+!/db/.gitkeep
+
+# Test files
+create-test-excel.js
