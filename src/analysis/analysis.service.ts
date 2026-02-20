@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { DocumentsService } from '../documents/documents.service';
+import { TeamsService } from '../teams/teams.service';
 import * as XLSX from 'xlsx';
 import { promises as fs } from 'fs';
 import { join } from 'path';
@@ -10,7 +11,10 @@ export class AnalysisService {
   private readonly logger = new Logger(AnalysisService.name);
   private readonly reportsPath = join(process.cwd(), 'db', 'expiration-reports');
 
-  constructor(private readonly documentsService: DocumentsService) {}
+  constructor(
+    private readonly documentsService: DocumentsService,
+    private readonly teamsService: TeamsService,
+  ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
   async analyzeLatestFile() {
@@ -128,6 +132,8 @@ export class AnalysisService {
     // Save expired records if any found
     if (expiredRecords.length > 0) {
       await this.saveExpiredRecords(expiredRecords, documentMetadata);
+      // Send Teams notification
+      await this.teamsService.sendExpirationNotification(expiredRecords);
     } else {
       this.logger.log('No expired records found');
     }
