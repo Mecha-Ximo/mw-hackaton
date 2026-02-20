@@ -54,13 +54,18 @@ export class TeamsService {
     expiredRecords: any[],
     recordsByPseudonym: Map<string, any[]>,
   ) {
-    // Create list of pseudonyms with expired documents
+    // Create list of pseudonyms/emails with expired documents
     const pseudonymsList = Array.from(recordsByPseudonym.entries())
       .map(([pseudonym, records]) => {
         const documentTypes = records
           .map((r) => r.Documentacion || 'Unknown')
           .join(', ');
-        return `• **${pseudonym}**: ${documentTypes}`;
+
+        // Check if email exists in any of the records for this pseudonym
+        const email = records.find((r) => r.Email)?.Email;
+        const identifier = email ? `${email} (${pseudonym})` : pseudonym;
+
+        return `• **${identifier}**: ${documentTypes}`;
       })
       .join('\n\n');
 
