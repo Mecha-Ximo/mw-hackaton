@@ -489,7 +489,8 @@
           const response = await fetch('/documents');
           if (!response.ok) return;
 
-          const documents = await response.json();
+          const data = await response.json();
+          const documents = data.documents || [];
           const recentContainer = document.querySelector('.space-y-3');
 
           // Filter health-check documents and get the 3 most recent
@@ -530,7 +531,7 @@
                   </svg>
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-slate-700">${doc.originalName}</p>
+                  <p class="text-sm font-semibold text-slate-700">${doc.storedName}</p>
                   <p class="text-[10px] text-slate-400 font-medium uppercase">${timeAgo}</p>
                 </div>
               </div>
